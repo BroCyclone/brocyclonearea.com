@@ -5,7 +5,7 @@ A fresh responsive administration dashboard for brocyclonearea.com using vanilla
 ## Features
 - Admin authentication with bcrypt password hashing and signed HTTP-only session cookies.
 - Server-side role checks: owner, admin, support and viewer.
-- Database-backed overview, administrator management, device access, announcements, audit trail and maintenance setting.
+- Database-backed overview, user account directory, administrator accounts, device access, announcements, audit trail and maintenance setting.
 - Responsive sidebar, dark/light theme and mobile-first layout.
 - No secrets in browser code and no fake dashboard metrics.
 
@@ -21,7 +21,7 @@ A fresh responsive administration dashboard for brocyclonearea.com using vanilla
 Install Node.js 20+, run npm install, copy .env.example to .env, fill in local values, then run npm run dev.
 
 ## API
-POST /api/setup; POST /api/login; POST /api/logout; GET /api/me; GET /api/dashboard; GET/POST /api/admins; PATCH /api/admins/:id; GET /api/devices; PATCH /api/devices/:id; GET/POST /api/notifications; GET /api/activity; GET/PUT /api/settings.
+POST /api/setup; POST /api/login; POST /api/logout; GET /api/me; GET /api/dashboard; GET/POST /api/users; PATCH/DELETE /api/users/:id; GET/POST /api/admins; PATCH /api/admins/:id; GET /api/devices; PATCH /api/devices/:id; GET/POST /api/notifications; GET /api/activity; GET/PUT /api/settings.
 
 All management endpoints require an authenticated session. Mutating requests require a CSRF token. Database and JWT secrets must remain server-side.
 
