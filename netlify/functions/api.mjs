@@ -12,7 +12,7 @@ const clearCookies=[cookie('cv_session','','HttpOnly; Max-Age=0'),cookie('cv_csr
 function cookies(event){return Object.fromEntries((event.headers.cookie||'').split(';').filter(Boolean).map(x=>{const i=x.indexOf('=');return [x.slice(0,i).trim(),decodeURIComponent(x.slice(i+1).trim())]}))}
 function body(event){try{return JSON.parse(event.body||'{}')}catch{return {}}}
 function ip(event){return (event.headers['x-nf-client-connection-ip']||event.headers['x-forwarded-for']||'').split(',')[0].trim()||null}
-function route(event){return (event.path||'').replace(/^.*\\/api\\/?/,'').replace(/^\\/.netlify\\/functions\\/api\\/?/,'').replace(/^\\/+|\\/+$/g,'')}
+function route(event){return (event.path||'').replace(/^.*\/api\/?/,'').replace(/^\/.netlify\/functions\/api\/?/,'').replace(/^\/+|\/+$/g,'')}
 function cookieSecure(){return process.env.COOKIE_SECURE==='false'?'':'Secure;'}
 async function authenticate(event,roles=[]){const token=cookies(event).cv_session;if(!token||!process.env.JWT_SECRET)throw Object.assign(Error('Authentication required'),{status:401});let p;try{p=jwt.verify(token,process.env.JWT_SECRET,{issuer:'brocyclonearea'})}catch{throw Object.assign(Error('Session expired'),{status:401})}const r=await db().query('SELECT id,name,email,role,status FROM admins WHERE id=$1',[p.sub]);const user=r.rows[0];if(!user||user.status!=='active')throw Object.assign(Error('Account unavailable'),{status:401});if(roles.length&&!roles.includes(user.role))throw Object.assign(Error('Insufficient permissions'),{status:403});if(!['GET','HEAD','OPTIONS'].includes(event.httpMethod)){const csrf=cookies(event).cv_csrf;if(!csrf||csrf!==event.headers['x-csrf-token'])throw Object.assign(Error('Invalid CSRF token'),{status:403})}return user}
 const elevated=['owner','admin'];
@@ -23,7 +23,7 @@ export async function handler(event){
   if(method==='OPTIONS')return json(204,{});
   if(path==='setup'&&method==='POST'){
    if(!process.env.BOOTSTRAP_KEY||data.bootstrapKey!==process.env.BOOTSTRAP_KEY)throw Object.assign(Error('Invalid setup key'),{status:403});
-   if(!data.name||!/^\\S+@\\S+\\.\\S+$/.test(data.email||'')||(data.password||'').length<12)throw Object.assign(Error('Name, valid email and password (12+ characters) are required'),{status:400});
+   if(!data.name||!/^\S+@\S+\.\S+$/.test(data.email||'')||(data.password||'').length<12)throw Object.assign(Error('Name, valid email and password (12+ characters) are required'),{status:400});
    const client=await db().connect();try{const count=await client.query('SELECT COUNT(*)::int AS n FROM admins');if(count.rows[0].n>0)throw Object.assign(Error('Initial setup is already complete'),{status:409});const hash=await bcrypt.hash(data.password,12);const r=await client.query("INSERT INTO admins(name,email,password_hash,role) VALUES($1,lower($2),$3,'owner') RETURNING id,name,email,role,status",[data.name,data.email,hash]);await client.query('INSERT INTO activity_logs(actor_id,actor_email,action) VALUES($1,$2,$3)',[r.rows[0].id,r.rows[0].email,'admin.bootstrap']);return json(201,{user:r.rows[0]})}finally{client.release()}
   }
   if(path==='login'&&method==='POST'){
@@ -51,12 +51,12 @@ export async function handler(event){
   if(path==='admins'&&method==='GET'){if(!elevated.includes(user.role))throw Object.assign(Error('Insufficient permissions'),{status:403});const r=await db().query('SELECT id,name,email,role,status,last_login_at,created_at FROM admins ORDER BY created_at DESC');return json(200,{items:r.rows})}
   if(path==='admins'&&method==='POST'){
    if(!elevated.includes(user.role))throw Object.assign(Error('Insufficient permissions'),{status:403});
-   if(!data.name||!/^\\S+@\\S+\\.\\S+$/.test(data.email||'')||(data.password||'').length<12)throw Object.assign(Error('Valid name, email and password (12+ characters) are required'),{status:400});
+   if(!data.name||!/^\S+@\S+\.\S+$/.test(data.email||'')||(data.password||'').length<12)throw Object.assign(Error('Valid name, email and password (12+ characters) are required'),{status:400});
    const hash=await bcrypt.hash(data.password,12),role=['admin','support','viewer'].includes(data.role)?data.role:'viewer';
    const r=await db().query('INSERT INTO admins(name,email,password_hash,role) VALUES($1,lower($2),$3,$4) RETURNING id,name,email,role,status,last_login_at,created_at',[data.name,data.email,hash,role]);
    await audit(user,'admin.created','admin',r.rows[0].id,{},event);return json(201,{item:r.rows[0]})
   }
-  const adminMatch=path.match(/^admins\\/([\\w-]+)$/);
+  const adminMatch=path.match(/^admins\/([\w-]+)$/);
   if(adminMatch&&method==='PATCH'){
    if(!elevated.includes(user.role))throw Object.assign(Error('Insufficient permissions'),{status:403});const id=adminMatch[1];
    if(id===user.id&&data.status==='toggle')throw Object.assign(Error('You cannot suspend your own account'),{status:400});
@@ -68,7 +68,7 @@ export async function handler(event){
    if(!r.rowCount)throw Object.assign(Error('Administrator not found'),{status:404});await audit(user,'admin.updated','admin',id,{},event);return json(200,{item:r.rows[0]})
   }
   if(path==='devices'&&method==='GET'){const r=await db().query('SELECT * FROM devices ORDER BY created_at DESC');return json(200,{items:r.rows})}
-  const deviceMatch=path.match(/^devices\\/([\\w-]+)$/);
+  const deviceMatch=path.match(/^devices\/([\w-]+)$/);
   if(deviceMatch&&method==='PATCH'){if(!elevated.includes(user.role))throw Object.assign(Error('Insufficient permissions'),{status:403});const id=deviceMatch[1],r=await db().query("UPDATE devices SET status=CASE WHEN status='active' THEN 'revoked' ELSE 'active' END WHERE id=$1 RETURNING id,status",[id]);if(!r.rowCount)throw Object.assign(Error('Device not found'),{status:404});await audit(user,'device.access_changed','device',id,{},event);return json(200,{item:r.rows[0]})}
   if(path==='notifications'&&method==='GET'){const r=await db().query('SELECT id,title,message,audience,status,created_at FROM notifications ORDER BY created_at DESC LIMIT 100');return json(200,{items:r.rows})}
   if(path==='notifications'&&method==='POST'){if(!elevated.includes(user.role))throw Object.assign(Error('Insufficient permissions'),{status:403});if(!data.title||!data.message)throw Object.assign(Error('Title and message are required'),{status:400});const r=await db().query('INSERT INTO notifications(title,message,audience,created_by) VALUES($1,$2,$3,$4) RETURNING *',[data.title,data.message,['all','admins'].includes(data.audience)?data.audience:'all',user.id]);await audit(user,'notification.created','notification',r.rows[0].id,{},event);return json(201,{item:r.rows[0]})}
