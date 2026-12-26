@@ -21,12 +21,10 @@ All records are sample data stored in the browser's localStorage. Data is local 
 
 ## Deploy with GitHub Pages
 1. Open the repository **Settings → Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select branch `main` and folder `/ (root)`, then save.
-4. Wait for the Pages deployment workflow to complete.
-5. Open the URL shown in the Pages settings.
-
-A GitHub Actions workflow is included to publish the root directory on pushes to `main`.
+2. Under **Build and deployment → Source**, choose **GitHub Actions**.
+3. Push or merge the project to `main` to trigger the Pages workflow.
+4. Open the **Actions** tab and wait for `Deploy ControlView to GitHub Pages` to finish successfully.
+5. Open **Settings → Pages** to find the published URL.
 
 ## Local preview
 Open `index.html` in a browser, or serve the repository root with any static web server.
