@@ -1,1 +1,1 @@
-{"name":"brocyclonearea-admin","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"netlify dev","build":"node --check netlify/functions/api.mjs && node --check assets/js/app.js","check":"node --check netlify/functions/api.mjs && node --check assets/js/app.js"},"dependencies":{"bcryptjs":"^2.4.3","jsonwebtoken":"^9.0.2","pg":"^8.13.1"},"devDependencies":{"netlify-cli":"^17.38.1"}}
+{"name":"brocyclone-controlview-demo","version":"1.0.0","private":true,"type":"module","scripts":{"check":"node --check assets/js/app.js","build":"npm run check"}}
