@@ -1,7 +1,62 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d18"><meta name="description" content="BroCyclone ControlView administration console"><title>ControlView — BroCyclone</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/css/styles.css"></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080d17">
+  <meta name="description" content="BroCyclone ControlView — interactive administration dashboard demo.">
+  <title>ControlView — BroCyclone</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+  <script src="./assets/js/app.js" defer></script>
+</head>
 <body>
-<div id="loginView" class="login-shell"><div class="login-card"><div class="brand-mark">BC<span>◆</span></div><p class="eyebrow">BROCYCLONE / CONTROL CENTER</p><h1>Welcome back<span class="cyan">.</span></h1><p class="muted">Sign in to manage your platform.</p><form id="loginForm"><label>Email address<input name="email" type="email" autocomplete="username" required placeholder="admin@example.com"></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Enter password"></label><button class="btn primary full" type="submit">Sign in ↗</button><p id="loginError" class="form-error" role="alert"></p></form><p class="login-foot">SECURE ADMIN ACCESS <span>●</span></p></div></div>
-<div id="appView" class="app-shell hidden"><aside class="sidebar" id="sidebar"><a class="brand" href="#"><span class="brand-icon">BC</span><span>Control<span class="cyan">View</span><small>BY BROCYCLONE</small></span></a><div class="side-label">WORKSPACE</div><nav id="mainNav"><button class="nav-item active" data-page="overview"><span>◫</span> Overview</button><button class="nav-item" data-page="members"><span>♙</span> User accounts</button><button class="nav-item" data-page="users"><span>♟</span> Admin accounts</button><button class="nav-item" data-page="devices"><span>▣</span> Devices</button><button class="nav-item" data-page="notifications"><span>◉</span> Notifications</button><button class="nav-item" data-page="activity"><span>≋</span> Activity logs</button><button class="nav-item" data-page="settings"><span>⚙</span> System settings</button></nav><div class="sidebar-bottom"><i class="online-dot"></i><div><b>System connected</b><small>API connection status</small></div></div></aside>
-<main class="main-area"><header class="topbar"><button id="menuToggle" class="icon-btn mobile-only">☰</button><div><p class="eyebrow">ADMINISTRATION / <span id="crumb">OVERVIEW</span></p><h2 id="pageTitle">Overview</h2></div><div class="top-actions"><button id="themeToggle" class="icon-btn" title="Toggle theme">☼</button><div class="profile-chip"><div class="avatar" id="avatar">BC</div><div><b id="adminName">Administrator</b><small id="adminRole">Admin</small></div></div><button id="logoutBtn" class="btn ghost">Log out</button></div></header><section id="pageContent" class="page-content"><div class="loading-line">Loading workspace…</div></section><footer>© <span id="year"></span> BROCYCLONE <span class="footer-sep">/</span> CONTROLVIEW ADMIN</footer></main></div>
-<div id="toast" class="toast" role="status"></div><div id="modalRoot"></div><script src="/assets/js/app.js" defer></script></body></html>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <section id="loginView" class="login-screen">
+    <div class="login-orbit orbit-one"></div><div class="login-orbit orbit-two"></div>
+    <div class="login-card">
+      <div class="brand-lockup"><span class="brand-symbol">BC<span>✦</span></span><span class="brand-name">BROCYCLONE<small>CONTROL SYSTEMS</small></span></div>
+      <div class="login-tag"><i></i> INTERACTIVE DEMO ENVIRONMENT</div>
+      <h1>Control your<br><span>workspace.</span></h1>
+      <p class="login-copy">A local-first administration console. Explore every module with sample data — no server or account required.</p>
+      <button class="btn btn-primary btn-wide" id="enterDemo">Enter demo workspace <span>↗</span></button>
+      <div class="login-meta"><span>LOCAL DEMO SESSION</span><span>BUILD 1.0.0</span></div>
+    </div>
+    <div class="login-side-note">DESIGNED FOR TESTING <b>•</b> POWERED BY LOCAL STORAGE</div>
+  </section>
+
+  <div id="appView" class="app-layout is-hidden">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand-lockup sidebar-brand" href="#overview"><span class="brand-symbol">BC<span>✦</span></span><span class="brand-name">CONTROL<span class="brand-cyan">VIEW</span><small>BY BROCYCLONE</small></span></a>
+      <div class="workspace-switch"><span class="workspace-icon">⌘</span><span>Demo workspace<small>Personal environment</small></span><b>⌄</b></div>
+      <div class="nav-caption">WORKSPACE</div>
+      <nav class="main-nav" id="mainNav">
+        <button class="nav-link active" data-page="overview"><span class="nav-icon">◫</span>Overview</button>
+        <button class="nav-link" data-page="members"><span class="nav-icon">♙</span>User directory <em id="memberNavCount">0</em></button>
+        <button class="nav-link" data-page="admins"><span class="nav-icon">♟</span>Administrators</button>
+        <button class="nav-link" data-page="devices"><span class="nav-icon">▣</span>Devices <em id="deviceNavCount">0</em></button>
+        <button class="nav-link" data-page="notifications"><span class="nav-icon">◉</span>Notifications</button>
+        <button class="nav-link" data-page="activity"><span class="nav-icon">≋</span>Activity logs</button>
+      </nav>
+      <div class="nav-caption nav-caption-bottom">PREFERENCES</div>
+      <button class="nav-link" data-page="settings"><span class="nav-icon">⚙</span>System settings</button>
+      <div class="sidebar-spacer"></div>
+      <div class="storage-card"><div class="storage-head"><span class="storage-dot"></span> LOCAL STORAGE <span class="storage-live">ACTIVE</span></div><p>Your demo data stays in this browser.</p><div class="storage-meter"><i></i></div><small id="storageInfo">Browser-based persistence</small></div>
+      <div class="sidebar-profile"><div class="avatar avatar-cyan">BC</div><div class="profile-meta"><b>BroCyclone</b><small>Demo Owner</small></div><button class="more-btn" id="profileMenu" title="Session options">•••</button></div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <div class="topbar-left"><button id="menuToggle" class="icon-button mobile-menu" aria-label="Open navigation">☰</button><div><div class="breadcrumb">CONTROL CENTER <span>/</span> <b id="crumb">OVERVIEW</b></div><h1 id="pageTitle">Overview</h1></div></div>
+        <div class="topbar-actions"><div class="system-pill"><i></i><span>Demo environment</span></div><button id="themeToggle" class="icon-button" title="Toggle theme">◐</button><button id="quickBackup" class="icon-button" title="Export backup">⇩</button><div class="top-avatar">BC</div></div>
+      </header>
+      <div class="demo-banner"><span class="banner-mark">i</span><span><b>Testing mode</b> — Changes are saved only in this browser. No real accounts, devices or notifications are affected.</span><button id="dismissBanner" aria-label="Dismiss">×</button></div>
+      <section id="pageContent" class="page-content"></section>
+      <footer class="app-footer"><span>© <b>BROCYCLONE</b> · CONTROLVIEW</span><span>STATIC DEMO <i>•</i> NO BACKEND CONNECTED</span></footer>
+    </main>
+  </div>
+  <div id="modalRoot"></div><div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
